@@ -1,0 +1,187 @@
+[
+  {
+    "crop_id": "tomato",
+    "crop_en": "Tomato",
+    "crop_ta": "தக்காளி",
+    "diseases": [
+      {
+        "id": "tomato_healthy",
+        "band": "healthy",
+        "name_en": "Healthy",
+        "name_ta": "ஆரோக்கியமானது",
+        "sci": "—",
+        "treatment_en": "No signs of disease. Continue regular watering and weekly leaf checks.",
+        "treatment_ta": "நோய் அறிகுறிகள் இல்லை. வழக்கமான நீர்ப்பாசனத்தையும் வாராந்திர இலை பரிசோதனையையும் தொடரவும்.",
+        "watch": false
+      },
+      {
+        "id": "tomato_early_blight",
+        "band": "moderate",
+        "name_en": "Early blight",
+        "name_ta": "ஆரம்ப கருகல் நோய்",
+        "sci": "Alternaria solani",
+        "treatment_en": "Remove and destroy infected lower leaves. Apply a copper-based fungicide every 7 days until spots stop spreading.",
+        "treatment_ta": "பாதிக்கப்பட்ட கீழ் இலைகளை அகற்றி அழிக்கவும். கறைகள் பரவுவது நிற்கும் வரை ஒவ்வொரு 7 நாட்களுக்கும் காப்பர் அடிப்படையிலான பூஞ்சைக்கொல்லியை பயன்படுத்தவும்.",
+        "watch": true
+      },
+      {
+        "id": "tomato_late_blight",
+        "band": "severe",
+        "name_en": "Late blight",
+        "name_ta": "பிந்தைய கருகல் நோய்",
+        "sci": "Phytophthora infestans",
+        "treatment_en": "Isolate affected plants immediately. Apply systemic fungicide within 24 hours and avoid overhead watering.",
+        "treatment_ta": "பாதிக்கப்பட்ட செடிகளை உடனடியாக தனிமைப்படுத்தவும். 24 மணி நேரத்திற்குள் சிஸ்டமிக் பூஞ்சைக்கொல்லியை பயன்படுத்தி, மேலிருந்து நீர் பாய்ச்சுவதை தவிர்க்கவும்.",
+        "watch": true
+      }
+    ]
+  },
+  {
+    "crop_id": "chilli",
+    "crop_en": "Chilli",
+    "crop_ta": "மிளகாய்",
+    "diseases": [
+      {
+        "id": "chilli_healthy",
+        "band": "healthy",
+        "name_en": "Healthy",
+        "name_ta": "ஆரோக்கியமானது",
+        "sci": "—",
+        "treatment_en": "No signs of disease. Monitor for whiteflies which spread leaf curl virus.",
+        "treatment_ta": "நோய் அறிகுறிகள் இல்லை. இலை சுருள் வைரஸ் பரப்பும் வெள்ளை ஈக்களை கவனிக்கவும்.",
+        "watch": false
+      },
+      {
+        "id": "chilli_leaf_curl",
+        "band": "moderate",
+        "name_en": "Leaf curl virus",
+        "name_ta": "இலை சுருள் வைரஸ்",
+        "sci": "Begomovirus (whitefly-transmitted)",
+        "treatment_en": "Control whitefly vectors with yellow sticky traps and neem oil spray. Remove severely curled plants.",
+        "treatment_ta": "மஞ்சள் ஒட்டும் பொறிகள் மற்றும் வேப்ப எண்ணெய் தெளிப்பு மூலம் வெள்ளை ஈக்களை கட்டுப்படுத்தவும். கடுமையாக சுருண்ட செடிகளை அகற்றவும்.",
+        "watch": true
+      },
+      {
+        "id": "chilli_anthracnose",
+        "band": "severe",
+        "name_en": "Fruit rot (anthracnose)",
+        "name_ta": "கனி அழுகல் (ஆந்த்ராக்னோஸ்)",
+        "sci": "Colletotrichum capsici",
+        "treatment_en": "Harvest and destroy infected fruit. Spray carbendazim and improve field drainage.",
+        "treatment_ta": "பாதிக்கப்பட்ட கனிகளை அறுவடை செய்து அழிக்கவும். கார்பெண்டசிம் தெளித்து வயல் வடிகால் அமைப்பை மேம்படுத்தவும்.",
+        "watch": false
+      }
+    ]
+  },
+  {
+    "crop_id": "brinjal",
+    "crop_en": "Brinjal",
+    "crop_ta": "கத்தரிக்காய்",
+    "diseases": [
+      {
+        "id": "brinjal_healthy",
+        "band": "healthy",
+        "name_en": "Healthy",
+        "name_ta": "ஆரோக்கியமானது",
+        "sci": "—",
+        "treatment_en": "No signs of disease. Keep monitoring shoot and fruit borer entry points.",
+        "treatment_ta": "நோய் அறிகுறிகள் இல்லை. தண்டு மற்றும் கனி துளைப்பான் நுழைவு இடங்களை கண்காணிக்கவும்.",
+        "watch": false
+      },
+      {
+        "id": "brinjal_leaf_spot",
+        "band": "moderate",
+        "name_en": "Leaf spot",
+        "name_ta": "இலை புள்ளி நோய்",
+        "sci": "Cercospora solani",
+        "treatment_en": "Remove fallen leaves from the field. Spray mancozeb at 2g/litre every 10 days.",
+        "treatment_ta": "வயலில் விழுந்த இலைகளை அகற்றவும். ஒவ்வொரு 10 நாட்களுக்கும் 2கிராம்/லிட்டர் மேன்கோசெப் தெளிக்கவும்.",
+        "watch": false
+      },
+      {
+        "id": "brinjal_wilt",
+        "band": "severe",
+        "name_en": "Bacterial wilt",
+        "name_ta": "பாக்டீரியா வாட்டம்",
+        "sci": "Ralstonia solanacearum",
+        "treatment_en": "Uproot and burn wilted plants immediately. Rotate with non-solanaceous crops next season.",
+        "treatment_ta": "வாடிய செடிகளை உடனடியாக பிடுங்கி எரிக்கவும். அடுத்த பருவத்தில் கத்தரி குடும்பம் அல்லாத பயிர்களுடன் சுழற்சி செய்யவும்.",
+        "watch": false
+      }
+    ]
+  },
+  {
+    "crop_id": "paddy",
+    "crop_en": "Paddy",
+    "crop_ta": "நெல்",
+    "diseases": [
+      {
+        "id": "paddy_healthy",
+        "band": "healthy",
+        "name_en": "Healthy",
+        "name_ta": "ஆரோக்கியமானது",
+        "sci": "—",
+        "treatment_en": "No signs of disease. Maintain balanced nitrogen application.",
+        "treatment_ta": "நோய் அறிகுறிகள் இல்லை. சமச்சீர் நைட்ரஜன் பயன்பாட்டை பராமரிக்கவும்.",
+        "watch": false
+      },
+      {
+        "id": "paddy_blast",
+        "band": "moderate",
+        "name_en": "Rice blast",
+        "name_ta": "நெல் வெடிப்பு நோய்",
+        "sci": "Magnaporthe oryzae",
+        "treatment_en": "Reduce nitrogen dose, drain standing water, and spray tricyclazole at early symptom stage.",
+        "treatment_ta": "நைட்ரஜன் அளவை குறைத்து, தேங்கிய நீரை வடிகட்டி, ஆரம்ப அறிகுறி கட்டத்தில் ட்ரைசைக்ளசோல் தெளிக்கவும்.",
+        "watch": true
+      },
+      {
+        "id": "paddy_bacterial_blight",
+        "band": "severe",
+        "name_en": "Bacterial leaf blight",
+        "name_ta": "பாக்டீரியா இலை கருகல்",
+        "sci": "Xanthomonas oryzae",
+        "treatment_en": "Use resistant varieties next season. Avoid excess nitrogen and apply copper oxychloride spray.",
+        "treatment_ta": "அடுத்த பருவத்தில் எதிர்ப்பு வகைகளை பயன்படுத்தவும். அதிக நைட்ரஜனை தவிர்த்து காப்பர் ஆக்ஸிகுளோரைடு தெளிக்கவும்.",
+        "watch": true
+      }
+    ]
+  },
+  {
+    "crop_id": "cotton",
+    "crop_en": "Cotton",
+    "crop_ta": "பருத்தி",
+    "diseases": [
+      {
+        "id": "cotton_healthy",
+        "band": "healthy",
+        "name_en": "Healthy",
+        "name_ta": "ஆரோக்கியமானது",
+        "sci": "—",
+        "treatment_en": "No signs of disease. Watch for whitefly buildup during dry spells.",
+        "treatment_ta": "நோய் அறிகுறிகள் இல்லை. வறட்சி காலங்களில் வெள்ளை ஈ அதிகரிப்பை கவனிக்கவும்.",
+        "watch": false
+      },
+      {
+        "id": "cotton_whitefly",
+        "band": "moderate",
+        "name_en": "Whitefly infestation",
+        "name_ta": "வெள்ளை ஈ தாக்குதல்",
+        "sci": "Bemisia tabaci",
+        "treatment_en": "Install yellow sticky traps at 15 per acre. Spray neem-based insecticide in the evening.",
+        "treatment_ta": "ஏக்கருக்கு 15 மஞ்சள் ஒட்டும் பொறிகளை பொருத்தவும். மாலை நேரத்தில் வேப்ப அடிப்படையிலான பூச்சிக்கொல்லியை தெளிக்கவும்.",
+        "watch": true
+      },
+      {
+        "id": "cotton_boll_rot",
+        "band": "severe",
+        "name_en": "Boll rot",
+        "name_ta": "காய் அழுகல் நோய்",
+        "sci": "Fusarium spp.",
+        "treatment_en": "Remove and destroy rotten bolls. Improve field ventilation and avoid excess irrigation.",
+        "treatment_ta": "அழுகிய காய்களை அகற்றி அழிக்கவும். வயல் காற்றோட்டத்தை மேம்படுத்தி அதிக நீர்ப்பாசனத்தை தவிர்க்கவும்.",
+        "watch": false
+      }
+    ]
+  }
+]

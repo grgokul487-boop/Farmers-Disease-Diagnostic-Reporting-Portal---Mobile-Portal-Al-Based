@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>பயிர்காவல் | FieldGuard AI — Crop Disease Diagnosis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+<style>
+  :root{
+    --soil-950:#1c140d; --soil-900:#241a12; --soil-800:#3a2a1c; --soil-700:#4d3826;
+    --leaf-900:#1e2f16; --leaf-700:#2f4f27; --leaf-600:#3f6a33; --leaf-500:#4c7a3f; --leaf-300:#8fb87e; --leaf-100:#dcead2;
+    --blight-600:#8f2f1e; --blight-500:#b5432e; --blight-100:#f4d9d0;
+    --amber-500:#dd9f3b; --amber-100:#f6e5c4;
+    --paper-100:#f4eee0; --paper-050:#faf6eb;
+    --ink-900:#241a12; --ink-600:#5b4c3a; --ink-400:#8a7b66;
+    --line:rgba(36,26,18,0.12);
+    --font-display:'Fraunces', serif; --font-body:'Work Sans','Noto Sans Tamil',sans-serif;
+    --font-mono:'IBM Plex Mono', monospace; --font-ta:'Noto Sans Tamil','Work Sans',sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:#0f0b07;font-family:var(--font-body);color:var(--ink-900);display:flex;justify-content:center;padding:28px 12px;min-height:100vh;}
+  ::selection{background:var(--leaf-300);}
+  button{font-family:inherit;cursor:pointer;}
+  select{font-family:inherit;}
+  .device{width:100%;max-width:412px;background:var(--paper-050);border-radius:34px;overflow:hidden;box-shadow:0 0 0 8px #0a0705,0 30px 60px rgba(0,0,0,0.55);position:relative;}
+
+  .statusbar{display:flex;justify-content:space-between;align-items:center;padding:14px 22px 4px;font-family:var(--font-mono);font-size:12px;color:var(--soil-900);}
+  .statusbar .icons{display:flex;gap:6px;align-items:center;font-size:14px;}
+
+  .app-header{display:flex;align-items:center;justify-content:space-between;padding:6px 20px 14px;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{width:38px;height:38px;border-radius:10px;background:var(--leaf-700);display:flex;align-items:center;justify-content:center;color:var(--leaf-100);font-size:19px;flex-shrink:0;}
+  .brand-text{line-height:1.05;}
+  .brand-text .title{font-family:var(--font-display);font-weight:600;font-size:17px;color:var(--soil-900);}
+  .brand-text .sub{font-family:var(--font-ta);font-size:11px;color:var(--ink-400);}
+  .lang-toggle{display:flex;background:var(--paper-100);border-radius:999px;padding:3px;border:1px solid var(--line);}
+  .lang-toggle button{border:none;background:transparent;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;color:var(--ink-400);font-family:var(--font-ta);}
+  .lang-toggle button.active{background:var(--soil-900);color:var(--paper-050);}
+
+  .screen{height:772px;overflow-y:auto;scrollbar-width:none;padding-bottom:92px;}
+  .screen::-webkit-scrollbar{display:none;}
+  .view{display:none;padding:0 20px;}
+  .view.active{display:block;}
+
+  .hero{background:radial-gradient(120% 140% at 50% 0%, var(--leaf-900) 0%, var(--soil-950) 62%);border-radius:24px;padding:22px 18px 26px;color:var(--paper-050);position:relative;overflow:hidden;}
+  .hero-eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--leaf-300);margin:0 0 10px;display:flex;align-items:center;gap:6px;}
+  .hero-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--leaf-300);display:inline-block;animation:pulse 1.8s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.25;}}
+  .hero h1{font-family:var(--font-display);font-weight:600;font-size:23px;line-height:1.28;margin:0 0 4px;}
+  .hero .ta{font-family:var(--font-ta);font-size:13.5px;color:var(--leaf-100);margin:0 0 14px;opacity:0.85;}
+
+  .crop-picker{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+  .crop-picker label{font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:0.08em;color:var(--leaf-300);}
+  .crop-picker select{flex:1;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:var(--paper-050);border-radius:10px;padding:8px 10px;font-size:13px;}
+  .crop-picker select option{color:var(--soil-900);}
+
+  .viewfinder{position:relative;width:100%;aspect-ratio:1/1;max-width:250px;margin:0 auto 16px;border-radius:18px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0));display:flex;align-items:center;justify-content:center;}
+  .vf-corner{position:absolute;width:26px;height:26px;border:2.5px solid var(--leaf-300);}
+  .vf-tl{top:0;left:0;border-right:none;border-bottom:none;border-top-left-radius:8px;}
+  .vf-tr{top:0;right:0;border-left:none;border-bottom:none;border-top-right-radius:8px;}
+  .vf-bl{bottom:0;left:0;border-right:none;border-top:none;border-bottom-left-radius:8px;}
+  .vf-br{bottom:0;right:0;border-left:none;border-top:none;border-bottom-right-radius:8px;}
+  .vf-leaf{font-size:60px;color:var(--leaf-600);opacity:0.9;transition:color .3s ease;}
+  .vf-preview{position:absolute;inset:10px;border-radius:12px;object-fit:cover;width:calc(100% - 20px);height:calc(100% - 20px);display:none;}
+  .scanline{position:absolute;left:8%;right:8%;height:2px;background:linear-gradient(90deg, transparent, var(--leaf-300), transparent);top:12%;animation:sweep 2.4s ease-in-out infinite;opacity:0;z-index:2;}
+  .scanline.on{opacity:1;}
+  @keyframes sweep{0%{top:10%;}50%{top:86%;}100%{top:10%;}}
+  .scan-status{text-align:center;font-family:var(--font-mono);font-size:11.5px;color:var(--leaf-300);letter-spacing:0.04em;margin-bottom:16px;min-height:16px;}
+
+  .btn-row{display:flex;gap:10px;}
+  .btn{flex:1;border-radius:13px;padding:13px 10px;border:none;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px;transition:transform .15s ease;}
+  .btn:active{transform:scale(0.97);}
+  .btn:disabled{opacity:0.55;pointer-events:none;}
+  .btn-primary{background:var(--leaf-500);color:#0f1c0a;}
+  .btn-ghost{background:rgba(255,255,255,0.08);color:var(--paper-050);border:1px solid rgba(255,255,255,0.18);}
+  #file-input{display:none;}
+
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;margin:26px 0 12px;}
+  .section-head h2{font-family:var(--font-display);font-size:17px;font-weight:600;margin:0;color:var(--soil-900);}
+
+  .result-card{background:#fff;border-radius:18px;border:1px solid var(--line);padding:18px;margin-bottom:18px;display:none;}
+  .result-card.show{display:block;animation:rise .4s ease;}
+  @keyframes rise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+  .result-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;gap:10px;}
+  .result-crop{font-family:var(--font-mono);font-size:11px;color:var(--ink-400);text-transform:uppercase;letter-spacing:0.08em;}
+  .result-title{font-family:var(--font-display);font-size:19px;font-weight:600;margin:4px 0 2px;}
+  .result-title-ta{font-family:var(--font-ta);font-size:13px;color:var(--ink-600);}
+  .severity-chip{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap;font-family:var(--font-mono);flex-shrink:0;}
+  .sev-severe{background:var(--blight-100);color:var(--blight-600);}
+  .sev-moderate{background:var(--amber-100);color:#7a4f0f;}
+  .sev-healthy{background:var(--leaf-100);color:var(--leaf-700);}
+
+  .confidence-row{display:flex;align-items:center;gap:12px;margin:14px 0;}
+  .conf-ring{width:54px;height:54px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:600;font-size:13px;background:conic-gradient(var(--leaf-500) calc(var(--pct)*1%), var(--paper-100) 0);position:relative;}
+  .conf-ring::after{content:'';position:absolute;inset:5px;border-radius:50%;background:#fff;}
+  .conf-ring span{position:relative;z-index:1;color:var(--soil-900);}
+  .conf-label{font-size:12px;color:var(--ink-400);line-height:1.4;}
+  .conf-label b{color:var(--soil-900);font-weight:600;}
+
+  .treat-box{background:var(--paper-100);border-radius:12px;padding:12px 14px;margin-top:8px;}
+  .treat-box .lbl{font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:0.08em;color:var(--leaf-700);margin-bottom:5px;}
+  .treat-box p{margin:0;font-size:13px;line-height:1.55;color:var(--soil-900);}
+  .treat-box .ta{font-family:var(--font-ta);font-size:12.5px;color:var(--ink-600);margin-top:6px;}
+
+  .result-actions{display:flex;gap:10px;margin-top:14px;}
+  .result-actions .btn{padding:11px 10px;font-size:13px;}
+  .result-actions .btn-primary{background:var(--soil-900);color:var(--paper-050);}
+  .result-actions .btn-outline{background:transparent;border:1.5px solid var(--line);color:var(--soil-900);}
+
+  .advisory{display:flex;gap:12px;align-items:center;background:var(--amber-100);border-radius:16px;padding:14px 16px;margin:14px 0;}
+  .advisory.danger{background:var(--blight-100);}
+  .advisory i{font-size:22px;color:#7a4f0f;flex-shrink:0;}
+  .advisory.danger i{color:var(--blight-600);}
+  .advisory .a-title{font-weight:600;font-size:13px;color:#5c3c0b;margin:0 0 2px;}
+  .advisory.danger .a-title{color:var(--blight-600);}
+  .advisory .a-body{font-size:12px;color:#6f4c15;margin:0;line-height:1.4;}
+  .advisory.danger .a-body{color:#6b241a;}
+
+  .report-item{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);}
+  .report-item:last-child{border-bottom:none;}
+  .report-thumb{width:46px;height:46px;border-radius:11px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:19px;}
+  .thumb-healthy{background:var(--leaf-100);color:var(--leaf-700);}
+  .thumb-severe{background:var(--blight-100);color:var(--blight-600);}
+  .thumb-moderate{background:var(--amber-100);color:#7a4f0f;}
+  .report-mid{flex:1;min-width:0;}
+  .report-mid .rt{font-weight:600;font-size:13.5px;margin:0;color:var(--soil-900);}
+  .report-mid .rs{font-size:12px;color:var(--ink-400);margin:2px 0 0;}
+  .report-status{font-family:var(--font-mono);font-size:10.5px;font-weight:600;padding:4px 9px;border-radius:999px;height:fit-content;white-space:nowrap;}
+  .st-open{background:var(--amber-100);color:#7a4f0f;}
+  .st-review{background:var(--leaf-100);color:var(--leaf-700);}
+  .st-confirmed{background:var(--blight-100);color:var(--blight-600);}
+  .st-closed{background:var(--paper-100);color:var(--ink-400);}
+
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;}
+  .stat-card{background:var(--paper-100);border-radius:14px;padding:14px;}
+  .stat-card .n{font-family:var(--font-display);font-size:23px;font-weight:600;color:var(--soil-900);}
+  .stat-card .l{font-size:11.5px;color:var(--ink-400);margin-top:2px;}
+
+  .profile-head{display:flex;align-items:center;gap:14px;padding:22px 0 6px;}
+  .avatar{width:58px;height:58px;border-radius:16px;background:var(--leaf-700);color:var(--leaf-100);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:22px;font-weight:600;}
+  .profile-head .nm{font-weight:600;font-size:16px;margin:0;color:var(--soil-900);}
+  .profile-head .loc{font-size:12.5px;color:var(--ink-400);margin:2px 0 0;display:flex;align-items:center;gap:4px;}
+  .settings-row{display:flex;align-items:center;justify-content:space-between;padding:14px 2px;border-bottom:1px solid var(--line);font-size:13.5px;}
+  .settings-row .left{display:flex;align-items:center;gap:11px;color:var(--soil-900);font-weight:500;}
+  .settings-row i{font-size:18px;color:var(--ink-400);}
+  .settings-row .chev{color:var(--ink-400);}
+
+  .bottom-nav{position:absolute;bottom:0;left:0;right:0;background:rgba(250,246,235,0.94);backdrop-filter:blur(6px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 6px 14px;}
+  .nav-btn{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink-400);font-size:10.5px;font-weight:600;padding:4px 10px;font-family:var(--font-body);}
+  .nav-btn i{font-size:21px;}
+  .nav-btn.active{color:var(--leaf-700);}
+
+  .empty-note{text-align:center;padding:26px 10px;color:var(--ink-400);font-size:12.5px;background:var(--paper-100);border-radius:14px;margin-top:10px;}
+  [lang-el]{display:none;}
+  html[data-lang="en"] [lang-el="en"]{display:inline;}
+  html[data-lang="ta"] [lang-el="ta"]{display:inline;}
+</style>
+</head>
+<body>
+<div class="device">
+
+  <div class="statusbar">
+    <span>9:41</span>
+    <div class="icons"><i class="ti ti-antenna-bars-5"></i><i class="ti ti-wifi"></i><i class="ti ti-battery-3"></i></div>
+  </div>
+
+  <div class="app-header">
+    <div class="brand">
+      <div class="brand-mark"><i class="ti ti-leaf"></i></div>
+      <div class="brand-text">
+        <div class="title">FieldGuard AI</div>
+        <div class="sub"><span lang-el="en">Crop disease diagnosis</span><span lang-el="ta">பயிர் நோய் கண்டறிதல்</span></div>
+      </div>
+    </div>
+    <div class="lang-toggle">
+      <button id="btn-ta" onclick="setLang('ta')">தமிழ்</button>
+      <button id="btn-en" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+
+  <div class="screen">
+
+    <div class="view active" id="view-scan">
+      <div class="hero">
+        <p class="hero-eyebrow"><span class="dot"></span><span lang-el="en">AI diagnosis · image analysis</span><span lang-el="ta">AI கண்டறிதல் · பட பகுப்பாய்வு</span></p>
+        <h1><span lang-el="en">Point your camera at the leaf</span><span lang-el="ta">இலையை நோக்கி கேமராவை காட்டுங்கள்</span></h1>
+        <p class="ta"><span lang-el="en">Get a disease diagnosis and treatment steps in seconds.</span><span lang-el="ta">சில விநாடிகளில் நோய் கண்டறிதலும் சிகிச்சை வழிமுறையும் பெறுங்கள்.</span></p>
+
+        <div class="crop-picker">
+          <label><span lang-el="en">Crop</span><span lang-el="ta">பயிர்</span></label>
+          <select id="crop-select"></select>
+        </div>
+
+        <div class="viewfinder">
+          <div class="vf-corner vf-tl"></div>
+          <div class="vf-corner vf-tr"></div>
+          <div class="vf-corner vf-bl"></div>
+          <div class="vf-corner vf-br"></div>
+          <div class="scanline" id="scanline"></div>
+          <img class="vf-preview" id="vf-preview" alt="">
+          <i class="ti ti-leaf vf-leaf" id="vf-leaf-icon"></i>
+        </div>
+        <p class="scan-status" id="scan-status">&nbsp;</p>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="scan-btn" onclick="document.getElementById('file-input').click()">
+            <i class="ti ti-camera"></i><span lang-el="en">Scan leaf</span><span lang-el="ta">ஸ்கேன் செய்</span>
+          </button>
+          <button class="btn btn-ghost" onclick="document.getElementById('file-input').click()">
+            <i class="ti ti-photo"></i><span lang-el="en">Upload</span><span lang-el="ta">பதிவேற்று</span>
+          </button>
+        </div>
+        <input type="file" id="file-input" accept="image/*" onchange="runScan(event)">
+      </div>
+
+      <div class="result-card" id="result-card"></div>
+
+      <div id="advisory-preview"></div>
+
+      <div class="section-head">
+        <h2><span lang-el="en">Recent scans</span><span lang-el="ta">சமீபத்திய ஸ்கேன்கள்</span></h2>
+      </div>
+      <div id="recent-list"><div class="empty-note"><span lang-el="en">Loading…</span><span lang-el="ta">ஏற்றுகிறது…</span></div></div>
+    </div>
+
+    <div class="view" id="view-reports">
+      <div class="section-head" style="margin-top:22px;">
+        <h2><span lang-el="en">Your reports</span><span lang-el="ta">உங்கள் அறிக்கைகள்</span></h2>
+      </div>
+      <div class="stat-grid" id="report-stats"></div>
+      <div id="report-list"></div>
+      <div class="section-head">
+        <h2><span lang-el="en">Community reports nearby</span><span lang-el="ta">அருகிலுள்ள சமூக அறிக்கைகள்</span></h2>
+      </div>
+      <div id="community-list"></div>
+    </div>
+
+    <div class="view" id="view-advisory">
+      <div class="section-head" style="margin-top:22px;">
+        <h2><span lang-el="en">District advisory</span><span lang-el="ta">மாவட்ட ஆலோசனை</span></h2>
+      </div>
+      <div id="advisory-alerts"></div>
+      <div class="section-head">
+        <h2><span lang-el="en">Seasonal watch list</span><span lang-el="ta">பருவகால கண்காணிப்பு பட்டியல்</span></h2>
+      </div>
+      <div id="advisory-watchlist"></div>
+    </div>
+
+    <div class="view" id="view-profile">
+      <div class="profile-head">
+        <div class="avatar" id="profile-avatar">–</div>
+        <div>
+          <p class="nm" id="profile-name">–</p>
+          <p class="loc"><i class="ti ti-map-pin" style="font-size:13px;"></i> <span id="profile-district">–</span></p>
+        </div>
+      </div>
+      <div class="stat-grid" id="profile-stats"></div>
+      <div class="section-head"><h2><span lang-el="en">Settings</span><span lang-el="ta">அமைப்புகள்</span></h2></div>
+      <div class="settings-row"><div class="left"><i class="ti ti-plant-2"></i><span lang-el="en">My crops</span><span lang-el="ta">என் பயிர்கள்</span></div><i class="ti ti-chevron-right chev"></i></div>
+      <div class="settings-row"><div class="left"><i class="ti ti-phone"></i><span lang-el="en">Emergency agri contacts</span><span lang-el="ta">அவசர வேளாண் தொடர்புகள்</span></div><i class="ti ti-chevron-right chev"></i></div>
+      <div class="settings-row"><div class="left"><i class="ti ti-language"></i><span lang-el="en">Language — English / தமிழ்</span><span lang-el="ta">மொழி — தமிழ் / English</span></div><i class="ti ti-chevron-right chev"></i></div>
+      <div class="settings-row"><div class="left"><i class="ti ti-wifi-off"></i><span lang-el="en">Offline scan mode</span><span lang-el="ta">இணையமின்றி ஸ்கேன் முறை</span></div><i class="ti ti-chevron-right chev"></i></div>
+      <div class="settings-row" style="border-bottom:none;"><div class="left"><i class="ti ti-help-circle"></i><span lang-el="en">Help and support</span><span lang-el="ta">உதவி மற்றும் ஆதரவு</span></div><i class="ti ti-chevron-right chev"></i></div>
+    </div>
+
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" data-view="scan" onclick="showView('scan', this)"><i class="ti ti-viewfinder"></i><span lang-el="en">Scan</span><span lang-el="ta">ஸ்கேன்</span></button>
+    <button class="nav-btn" data-view="reports" onclick="showView('reports', this)"><i class="ti ti-clipboard-list"></i><span lang-el="en">Reports</span><span lang-el="ta">அறிக்கை</span></button>
+    <button class="nav-btn" data-view="advisory" onclick="showView('advisory', this)"><i class="ti ti-bell"></i><span lang-el="en">Advisory</span><span lang-el="ta">ஆலோசனை</span></button>
+    <button class="nav-btn" data-view="profile" onclick="showView('profile', this)"><i class="ti ti-user"></i><span lang-el="en">Profile</span><span lang-el="ta">சுயவிவரம்</span></button>
+  </div>
+
+</div>
+
+<script>
+const API = '';
+let currentLang = 'en';
+let lastDiagnosis = null;
+
+document.documentElement.setAttribute('data-lang', 'en');
+document.getElementById('btn-en').classList.add('active');
+
+function t(obj) { return currentLang === 'ta' ? obj.name_ta : obj.name_en; }
+function tt(obj, field) { return obj[field + '_' + currentLang] || obj[field + '_en']; }
+
+function setLang(l) {
+  currentLang = l;
+  document.documentElement.setAttribute('data-lang', l);
+  document.getElementById('btn-en').classList.toggle('active', l === 'en');
+  document.getElementById('btn-ta').classList.toggle('active', l === 'ta');
+  refreshCurrentView();
+}
+
+function showView(name, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelector('.screen').scrollTop = 0;
+  loadViewData(name);
+}
+
+function refreshCurrentView() {
+  const active = document.querySelector('.nav-btn.active');
+  if (active) loadViewData(active.dataset.view);
+}
+
+function severityLabel(band) {
+  if (band === 'healthy') return currentLang === 'ta' ? 'ஆரோக்கியமானது' : 'Healthy';
+  if (band === 'moderate') return currentLang === 'ta' ? 'மிதமான' : 'Moderate';
+  return currentLang === 'ta' ? 'கடுமையான' : 'Severe';
+}
+
+// ---------- crop picker ----------
+async function loadCrops() {
+  const res = await fetch(API + '/api/crops');
+  const crops = await res.json();
+  const sel = document.getElementById('crop-select');
+  sel.innerHTML = crops.map(c => `<option value="${c.crop_id}">${currentLang === 'ta' ? c.crop_ta : c.crop_en}</option>`).join('');
+}
+
+// ---------- scan flow ----------
+const statusSequenceEN = ['Analyzing leaf pattern…', 'Comparing with disease database…', 'Estimating severity…', 'Diagnosis ready'];
+const statusSequenceTA = ['இலை அமைப்பை பகுப்பாய்வு செய்கிறது…', 'நோய் தரவுத்தளத்துடன் ஒப்பிடுகிறது…', 'தீவிரத்தை மதிப்பிடுகிறது…', 'கண்டறிதல் தயார்'];
+
+async function runScan(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const preview = document.getElementById('vf-preview');
+  const icon = document.getElementById('vf-leaf-icon');
+  const scanline = document.getElementById('scanline');
+  const status = document.getElementById('scan-status');
+  const scanBtn = document.getElementById('scan-btn');
+  const resultCard = document.getElementById('result-card');
+
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = 'block';
+  icon.style.display = 'none';
+  scanline.classList.add('on');
+  resultCard.classList.remove('show');
+  scanBtn.disabled = true;
+
+  const cropId = document.getElementById('crop-select').value || 'tomato';
+  const form = new FormData();
+  form.append('image', file);
+  form.append('cropId', cropId);
+
+  let i = 0;
+  const stepTimer = setInterval(() => {
+    const seq = currentLang === 'ta' ? statusSequenceTA : statusSequenceEN;
+    status.textContent = seq[Math.min(i, seq.length - 1)];
+    i++;
+  }, 550);
+
+  try {
+    const [res] = await Promise.all([
+      fetch(API + '/api/diagnose', { method: 'POST', body: form }),
+      new Promise(r => setTimeout(r, 1800))
+    ]);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Diagnosis failed');
+
+    lastDiagnosis = data;
+    clearInterval(stepTimer);
+    scanline.classList.remove('on');
+    status.textContent = currentLang === 'ta' ? 'கண்டறிதல் தயார்' : 'Diagnosis ready';
+
+    renderResult(data);
+    loadRecentScans();
+  } catch (err) {
+    clearInterval(stepTimer);
+    scanline.classList.remove('on');
+    status.textContent = currentLang === 'ta' ? 'பிழை — மீண்டும் முயற்சிக்கவும்' : 'Something went wrong — try again';
+  } finally {
+    scanBtn.disabled = false;
+  }
+}
+
+function renderResult(data) {
+  const card = document.getElementById('result-card');
+  const d = data.disease;
+  card.innerHTML = `
+    <div class="result-top">
+      <div>
+        <div class="result-crop">${currentLang === 'ta' ? data.crop_ta : data.crop_en}</div>
+        <div class="result-title">${currentLang === 'ta' ? d.name_ta : d.name_en}</div>
+        <div class="result-title-ta">${d.sci}</div>
+      </div>
+      <span class="severity-chip sev-${data.band}">${severityLabel(data.band)}</span>
+    </div>
+    <div class="confidence-row">
+      <div class="conf-ring" style="--pct:${data.confidence}"><span>${data.confidence}%</span></div>
+      <div class="conf-label">${currentLang === 'ta'
+        ? `AI நம்பகத்தன்மை — பட பகுப்பாய்வின் அடிப்படையில் (necrotic pixel ratio: <b>${data.necroticRatio}</b>)`
+        : `AI confidence — based on leaf image analysis (necrotic pixel ratio: <b>${data.necroticRatio}</b>)`}</div>
+    </div>
+    <div class="treat-box">
+      <div class="lbl">${currentLang === 'ta' ? 'பரிந்துரைக்கப்படும் நடவடிக்கை' : 'Recommended action'}</div>
+      <p>${currentLang === 'ta' ? d.treatment_ta : d.treatment_en}</p>
+    </div>
+    <div class="result-actions">
+      <button class="btn btn-outline"><i class="ti ti-map-pin"></i><span lang-el="en">Nearby cases</span><span lang-el="ta">அருகிலுள்ள வழக்குகள்</span></button>
+      <button class="btn btn-primary" id="report-btn" onclick="fileReport()"><i class="ti ti-send"></i><span lang-el="en">Report to officer</span><span lang-el="ta">அதிகாரிக்கு தெரிவி</span></button>
+    </div>`;
+  card.classList.add('show');
+  setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+}
+
+async function fileReport() {
+  if (!lastDiagnosis) return;
+  const btn = document.getElementById('report-btn');
+  btn.disabled = true;
+  try {
+    const res = await fetch(API + '/api/reports', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        scanId: lastDiagnosis.scanId,
+        cropId: lastDiagnosis.cropId,
+        diseaseId: lastDiagnosis.disease.id,
+        confidence: lastDiagnosis.confidence,
+        band: lastDiagnosis.band
+      })
+    });
+    await res.json();
+    btn.innerHTML = currentLang === 'ta' ? '<i class="ti ti-check"></i> அனுப்பப்பட்டது' : '<i class="ti ti-check"></i> Sent';
+    btn.style.background = 'var(--leaf-700)';
+  } catch (err) {
+    btn.disabled = false;
+  }
+}
+
+// ---------- recent scans ----------
+async function loadRecentScans() {
+  const list = document.getElementById('recent-list');
+  const res = await fetch(API + '/api/scans');
+  const scans = await res.json();
+  if (!scans.length) {
+    list.innerHTML = `<div class="empty-note"><span lang-el="en">No scans yet — scan your first leaf above.</span><span lang-el="ta">இன்னும் ஸ்கேன் இல்லை — மேலே உங்கள் முதல் இலையை ஸ்கேன் செய்யுங்கள்.</span></div>`;
+    updateLangSpans();
+    return;
+  }
+  list.innerHTML = scans.map(s => reportItemHTML({
+    cropLabel: t(s.meta ? { name_en: findCropLabel(s.cropId, 'en'), name_ta: findCropLabel(s.cropId, 'ta') } : {}),
+    meta: s.meta,
+    band: s.band,
+    timeAgo: timeAgo(s.createdAt)
+  })).join('');
+}
+
+function findCropLabel(cropId, lang) {
+  const map = { tomato: { en: 'Tomato', ta: 'தக்காளி' }, chilli: { en: 'Chilli', ta: 'மிளகாய்' }, brinjal: { en: 'Brinjal', ta: 'கத்தரிக்காய்' }, paddy: { en: 'Paddy', ta: 'நெல்' }, cotton: { en: 'Cotton', ta: 'பருத்தி' } };
+  return (map[cropId] || {})[lang] || cropId;
+}
+
+function bandIcon(band) {
+  if (band === 'healthy') return { cls: 'thumb-healthy', icon: 'ti-leaf' };
+  if (band === 'moderate') return { cls: 'thumb-moderate', icon: 'ti-bug' };
+  return { cls: 'thumb-severe', icon: 'ti-leaf-off' };
+}
+
+function reportItemHTML({ cropLabel, meta, band, timeAgo, statusChip }) {
+  const bi = bandIcon(band);
+  const diseaseLabel = meta ? (currentLang === 'ta' ? meta.name_ta : meta.name_en) : '';
+  return `
+    <div class="report-item">
+      <div class="report-thumb ${bi.cls}"><i class="ti ${bi.icon}"></i></div>
+      <div class="report-mid">
+        <p class="rt">${cropLabel}</p>
+        <p class="rs">${diseaseLabel} · ${timeAgo}</p>
+      </div>
+      ${statusChip || ''}
+    </div>`;
+}
+
+function timeAgo(ts) {
+  const diff = Date.now() - ts;
+  const hrs = Math.floor(diff / 3600000);
+  if (hrs < 1) return currentLang === 'ta' ? 'சிறிது நேரத்திற்கு முன்' : 'just now';
+  if (hrs < 24) return currentLang === 'ta' ? `${hrs} மணி நேரம் முன்பு` : `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  return currentLang === 'ta' ? `${days} நாட்களுக்கு முன்` : `${days}d ago`;
+}
+
+// ---------- reports view ----------
+async function loadReportsView() {
+  const [reportsRes, communityRes] = await Promise.all([
+    fetch(API + '/api/reports'), fetch(API + '/api/reports/community')
+  ]);
+  const { reports, stats } = await reportsRes.json();
+  const community = await communityRes.json();
+
+  document.getElementById('report-stats').innerHTML = `
+    <div class="stat-card"><div class="n">${stats.totalScans}</div><div class="l">${currentLang === 'ta' ? 'மொத்த ஸ்கேன்கள்' : 'Total scans'}</div></div>
+    <div class="stat-card"><div class="n">${stats.sentToOfficer}</div><div class="l">${currentLang === 'ta' ? 'அதிகாரிக்கு அனுப்பப்பட்டது' : 'Sent to officer'}</div></div>`;
+
+  const rlist = document.getElementById('report-list');
+  rlist.innerHTML = reports.length ? reports.map(r => reportItemHTML({
+    cropLabel: findCropLabel(r.cropId, currentLang),
+    meta: r.meta, band: r.band, timeAgo: timeAgo(r.createdAt),
+    statusChip: `<span class="report-status st-${r.status}">${statusLabel(r.status)}</span>`
+  })).join('') : `<div class="empty-note">${currentLang === 'ta' ? 'இன்னும் அறிக்கைகள் இல்லை.' : 'No reports filed yet.'}</div>`;
+
+  const clist = document.getElementById('community-list');
+  clist.innerHTML = community.map(c => reportItemHTML({
+    cropLabel: findCropLabel(c.cropId, currentLang) + ` · ${c.distanceKm}km`,
+    meta: c.meta, band: c.meta ? c.meta.band : 'moderate', timeAgo: timeAgo(c.createdAt),
+    statusChip: `<span class="report-status st-${c.status === 'confirmed' ? 'confirmed' : 'review'}">${statusLabel(c.status)}</span>`
+  })).join('');
+}
+
+function statusLabel(s) {
+  const map = {
+    open: { en: 'Open', ta: 'திறந்துள்ளது' },
+    review: { en: 'In review', ta: 'மறுஆய்வில்' },
+    confirmed: { en: 'Confirmed', ta: 'உறுதி' },
+    closed: { en: 'Closed', ta: 'முடிந்தது' }
+  };
+  return (map[s] || map.open)[currentLang];
+}
+
+// ---------- advisory view ----------
+async function loadAdvisoryView() {
+  const res = await fetch(API + '/api/advisory');
+  const { alerts, watchlist } = await res.json();
+
+  const alertsEl = document.getElementById('advisory-alerts');
+  const preview = document.getElementById('advisory-preview');
+  if (!alerts.length) {
+    alertsEl.innerHTML = `<div class="empty-note">${currentLang === 'ta' ? 'தற்போது எந்த எச்சரிக்கையும் இல்லை.' : 'No active alerts right now.'}</div>`;
+    preview.innerHTML = '';
+  } else {
+    alertsEl.innerHTML = alerts.map(a => `
+      <div class="advisory danger">
+        <i class="ti ti-alert-triangle"></i>
+        <div>
+          <p class="a-title">${currentLang === 'ta' ? a.meta.name_ta + ' எச்சரிக்கை' : a.meta.name_en + ' alert'} — ${a.count} ${currentLang === 'ta' ? 'அறிக்கைகள்' : 'reports'}</p>
+          <p class="a-body">${currentLang === 'ta' ? 'உங்கள் பகுதியில் இந்த வழக்குகள் உறுதி செய்யப்பட்டுள்ளன. உங்கள் பயிர்களை இன்று பரிசோதிக்கவும்.' : 'Confirmed cases nearby this week. Inspect your ' + findCropLabel(a.cropId, 'en').toLowerCase() + ' plots today.'}</p>
+        </div>
+      </div>`).join('');
+    preview.innerHTML = alertsEl.innerHTML;
+  }
+
+  document.getElementById('advisory-watchlist').innerHTML = watchlist.map(w => `
+    <div class="report-item">
+      <div class="report-thumb thumb-moderate"><i class="ti ti-bug"></i></div>
+      <div class="report-mid">
+        <p class="rt">${currentLang === 'ta' ? w.meta.name_ta : w.meta.name_en}</p>
+        <p class="rs">${currentLang === 'ta' ? w.crop_ta : w.crop_en} · ${w.meta.sci}</p>
+      </div>
+    </div>`).join('');
+}
+
+// ---------- profile view ----------
+async function loadProfileView() {
+  const res = await fetch(API + '/api/farmer');
+  const f = await res.json();
+  document.getElementById('profile-avatar').textContent = f.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  document.getElementById('profile-name').textContent = f.name;
+  document.getElementById('profile-district').textContent = currentLang === 'ta' ? f.district_ta : f.district_en;
+  document.getElementById('profile-stats').innerHTML = `
+    <div class="stat-card"><div class="n">${f.acres}</div><div class="l">${currentLang === 'ta' ? 'கண்காணிக்கப்படும் ஏக்கர்' : 'Acres tracked'}</div></div>
+    <div class="stat-card"><div class="n">${f.crops.length}</div><div class="l">${currentLang === 'ta' ? 'பதிவு செய்யப்பட்ட பயிர்கள்' : 'Crops registered'}</div></div>`;
+}
+
+function loadViewData(name) {
+  if (name === 'scan') { loadRecentScans(); loadAdvisoryPreviewIfNone(); }
+  if (name === 'reports') loadReportsView();
+  if (name === 'advisory') loadAdvisoryView();
+  if (name === 'profile') loadProfileView();
+}
+
+async function loadAdvisoryPreviewIfNone() {
+  if (document.getElementById('advisory-preview').innerHTML.trim()) return;
+  const res = await fetch(API + '/api/advisory');
+  const { alerts } = await res.json();
+  const preview = document.getElementById('advisory-preview');
+  if (alerts.length) {
+    const a = alerts[0];
+    preview.innerHTML = `
+      <div class="advisory danger">
+        <i class="ti ti-alert-triangle"></i>
+        <div>
+          <p class="a-title">${currentLang === 'ta' ? a.meta.name_ta + ' எச்சரிக்கை' : a.meta.name_en + ' alert'} — ${a.count} ${currentLang === 'ta' ? 'அறிக்கைகள்' : 'reports'}</p>
+          <p class="a-body">${currentLang === 'ta' ? 'உங்கள் பகுதியில் இந்த வழக்குகள் உறுதி செய்யப்பட்டுள்ளன.' : 'Confirmed cases reported nearby this week.'}</p>
+        </div>
+      </div>`;
+  }
+}
+
+function updateLangSpans() {}
+
+loadCrops();
+loadRecentScans();
+loadAdvisoryPreviewIfNone();
+</script>
+</body>
+</html>

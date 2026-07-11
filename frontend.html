@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>பயிர்காவல் | FieldGuard AI — Crop Disease Diagnosis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+<style>
+  :root{
+    --soil-950:#1c140d;
+    --soil-900:#241a12;
+    --soil-800:#3a2a1c;
+    --soil-700:#4d3826;
+    --leaf-900:#1e2f16;
+    --leaf-700:#2f4f27;
+    --leaf-600:#3f6a33;
+    --leaf-500:#4c7a3f;
+    --leaf-300:#8fb87e;
+    --leaf-100:#dcead2;
+    --blight-600:#8f2f1e;
+    --blight-500:#b5432e;
+    --blight-100:#f4d9d0;
+    --amber-500:#dd9f3b;
+    --amber-100:#f6e5c4;
+    --paper-100:#f4eee0;
+    --paper-050:#faf6eb;
+    --ink-900:#241a12;
+    --ink-600:#5b4c3a;
+    --ink-400:#8a7b66;
+    --line:rgba(36,26,18,0.12);
+    --line-light:rgba(250,246,235,0.16);
+    --font-display:'Fraunces', serif;
+    --font-body:'Work Sans', 'Noto Sans Tamil', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+    --font-ta:'Noto Sans Tamil', 'Work Sans', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:#0f0b07;
+    font-family:var(--font-body);
+    color:var(--ink-900);
+    display:flex;
+    justify-content:center;
+    padding:28px 12px;
+    min-height:100vh;
+  }
+  .device{
+    width:100%;
+    max-width:412px;
+    background:var(--paper-050);
+    border-radius:34px;
+    overflow:hidden;
+    box-shadow:0 0 0 8px #0a0705, 0 30px 60px rgba(0,0,0,0.55);
+    position:relative;
+  }
+  ::selection{background:var(--leaf-300);}
+  a{color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+
+  /* ---------- status bar ---------- */
+  .statusbar{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:14px 22px 4px;
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--soil-900);
+    letter-spacing:0.02em;
+  }
+  .statusbar .icons{display:flex;gap:6px;align-items:center;font-size:14px;}
+
+  /* ---------- header ---------- */
+  .app-header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:6px 20px 14px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{
+    width:38px;height:38px;border-radius:10px;
+    background:var(--leaf-700);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--leaf-100);font-size:19px;
+    flex-shrink:0;
+  }
+  .brand-text{line-height:1.05;}
+  .brand-text .title{font-family:var(--font-display);font-weight:600;font-size:17px;color:var(--soil-900);}
+  .brand-text .sub{font-family:var(--font-ta);font-size:11px;color:var(--ink-400);}
+  .lang-toggle{
+    display:flex;background:var(--paper-100);border-radius:999px;padding:3px;
+    border:1px solid var(--line);
+  }
+  .lang-toggle button{
+    border:none;background:transparent;padding:6px 12px;border-radius:999px;
+    font-size:12px;font-weight:600;color:var(--ink-400);
+    font-family:var(--font-ta);
+  }
+  .lang-toggle button.active{background:var(--soil-900);color:var(--paper-050);}
+
+  /* ---------- scroll area ---------- */
+  .screen{
+    height:772px;
+    overflow-y:auto;
+    scrollbar-width:none;
+    padding-bottom:92px;
+  }
+  .screen::-webkit-scrollbar{display:none;}
+  .view{display:none;padding:0 20px;}
+  .view.active{display:block;}
+
+  /* ---------- hero / viewfinder ---------- */
+  .hero{
+    background:radial-gradient(120% 140% at 50% 0%, var(--leaf-900) 0%, var(--soil-950) 62%);
+    border-radius:24px;
+    padding:22px 18px 26px;
+    color:var(--paper-050);
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-eyebrow{
+    font-family:var(--font-mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;
+    color:var(--leaf-300);margin:0 0 10px;
+    display:flex;align-items:center;gap:6px;
+  }
+  .hero-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--leaf-300);display:inline-block;animation:pulse 1.8s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.25;}}
+  .hero h1{
+    font-family:var(--font-display);font-weight:600;font-size:23px;line-height:1.28;
+    margin:0 0 4px;
+  }
+  .hero .ta{font-family:var(--font-ta);font-size:13.5px;color:var(--leaf-100);margin:0 0 18px;opacity:0.85;}
+
+  .viewfinder{
+    position:relative;
+    width:100%;
+    aspect-ratio:1/1;
+    max-width:270px;
+    margin:0 auto 18px;
+    border-radius:18px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0));
+    display:flex;align-items:center;justify-content:center;
+  }
+  .vf-corner{position:absolute;width:26px;height:26px;border:2.5px solid var(--leaf-300);}
+  .vf-tl{top:0;left:0;border-right:none;border-bottom:none;border-top-left-radius:8px;}
+  .vf-tr{top:0;right:0;border-left:none;border-bottom:none;border-top-right-radius:8px;}
+  .vf-bl{bottom:0;left:0;border-right:none;border-top:none;border-bottom-left-radius:8px;}
+  .vf-br{bottom:0;right:0;border-left:none;border-top:none;border-bottom-right-radius:8px;}
+  .vf-leaf{font-size:64px;color:var(--leaf-600);opacity:0.9;}
+  .vf-leaf.diseased path{fill:var(--blight-500);}
+  .scanline{
+    position:absolute;left:8%;right:8%;height:2px;
+    background:linear-gradient(90deg, transparent, var(--leaf-300), transparent);
+    top:12%;
+    animation:sweep 2.4s ease-in-out infinite;
+    opacity:0;
+  }
+  .scanline.on{opacity:1;}
+  @keyframes sweep{0%{top:10%;}50%{top:86%;}100%{top:10%;}}
+
+  .scan-status{
+    text-align:center;font-family:var(--font-mono);font-size:11.5px;
+    color:var(--leaf-300);letter-spacing:0.04em;margin-bottom:16px;min-height:16px;
+  }
+
+  .btn-row{display:flex;gap:10px;}
+  .btn{
+    flex:1;border-radius:13px;padding:13px 10px;border:none;
+    font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px;
+    transition:transform .15s ease;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{background:var(--leaf-500);color:#0f1c0a;}
+  .btn-ghost{background:rgba(255,255,255,0.08);color:var(--paper-050);border:1px solid rgba(255,255,255,0.18);}
+  #file-input{display:none;}
+
+  /* ---------- section headers ---------- */
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;margin:26px 0 12px;}
+  .section-head h2{font-family:var(--font-display);font-size:17px;font-weight:600;margin:0;color:var(--soil-900);}
+  .section-head .ta{font-family:var(--font-ta);font-size:11.5px;color:var(--ink-400);}
+  .section-head a{font-size:12px;font-weight:600;color:var(--leaf-700);text-decoration:none;}
+
+  /* ---------- diagnosis result card ---------- */
+  .result-card{
+    background:#fff;border-radius:18px;border:1px solid var(--line);
+    padding:18px;margin-bottom:18px;display:none;
+  }
+  .result-card.show{display:block;animation:rise .4s ease;}
+  @keyframes rise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+  .result-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+  .result-crop{font-family:var(--font-mono);font-size:11px;color:var(--ink-400);text-transform:uppercase;letter-spacing:0.08em;}
+  .result-title{font-family:var(--font-display);font-size:19px;font-weight:600;margin:4px 0 2px;}
+  .result-title-ta{font-family:var(--font-ta);font-size:13px;color:var(--ink-600);}
+  .severity-chip{
+    font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap;
+    font-family:var(--font-mono);
+  }
+  .sev-high{background:var(--blight-100);color:var(--blight-600);}
+  .sev-med{background:var(--amber-100);color:#7a4f0f;}
+  .sev-low{background:var(--leaf-100);color:var(--leaf-700);}
+
+  .confidence-row{display:flex;align-items:center;gap:12px;margin:14px 0;}
+  .conf-ring{
+    width:54px;height:54px;border-radius:50%;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-mono);font-weight:600;font-size:13px;
+    background:conic-gradient(var(--leaf-500) calc(var(--pct)*1%), var(--paper-100) 0);
+    position:relative;
+  }
+  .conf-ring::after{
+    content:'';position:absolute;inset:5px;border-radius:50%;background:#fff;
+  }
+  .conf-ring span{position:relative;z-index:1;color:var(--soil-900);}
+  .conf-label{font-size:12px;color:var(--ink-400);line-height:1.4;}
+  .conf-label b{color:var(--soil-900);font-weight:600;}
+
+  .treat-box{
+    background:var(--paper-100);border-radius:12px;padding:12px 14px;margin-top:8px;
+  }
+  .treat-box .lbl{font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:0.08em;color:var(--leaf-700);margin-bottom:5px;}
+  .treat-box p{margin:0;font-size:13px;line-height:1.55;color:var(--soil-900);}
+  .treat-box .ta{font-family:var(--font-ta);font-size:12.5px;color:var(--ink-600);margin-top:6px;}
+
+  .result-actions{display:flex;gap:10px;margin-top:14px;}
+  .result-actions .btn{padding:11px 10px;font-size:13px;}
+  .result-actions .btn-primary{background:var(--soil-900);color:var(--paper-050);}
+  .result-actions .btn-outline{background:transparent;border:1.5px solid var(--line);color:var(--soil-900);}
+
+  /* ---------- advisory strip ---------- */
+  .advisory{
+    display:flex;gap:12px;align-items:center;
+    background:var(--amber-100);border-radius:16px;padding:14px 16px;margin:18px 0;
+  }
+  .advisory i{font-size:22px;color:#7a4f0f;flex-shrink:0;}
+  .advisory .a-title{font-weight:600;font-size:13px;color:#5c3c0b;margin:0 0 2px;}
+  .advisory .a-body{font-size:12px;color:#6f4c15;margin:0;line-height:1.4;}
+
+  /* ---------- report list ---------- */
+  .report-item{
+    display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);
+  }
+  .report-item:last-child{border-bottom:none;}
+  .report-thumb{
+    width:46px;height:46px;border-radius:11px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-size:19px;
+  }
+  .thumb-leaf{background:var(--leaf-100);color:var(--leaf-700);}
+  .thumb-blight{background:var(--blight-100);color:var(--blight-600);}
+  .thumb-amber{background:var(--amber-100);color:#7a4f0f;}
+  .report-mid{flex:1;min-width:0;}
+  .report-mid .rt{font-weight:600;font-size:13.5px;margin:0;color:var(--soil-900);}
+  .report-mid .rs{font-size:12px;color:var(--ink-400);margin:2px 0 0;}
+  .report-status{
+    font-family:var(--font-mono);font-size:10.5px;font-weight:600;padding:4px 9px;
+    border-radius:999px;height:fit-content;white-space:nowrap;
+  }
+  .st-open{background:var(--amber-100);color:#7a4f0f;}
+  .st-review{background:var(--leaf-100);color:var(--leaf-700);}
+  .st-closed{background:var(--paper-100);color:var(--ink-400);}
+
+  /* ---------- stat grid ---------- */
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;}
+  .stat-card{background:var(--paper-100);border-radius:14px;padding:14px;}
+  .stat-card .n{font-family:var(--font-display);font-size:23px;font-weight:600;color:var(--soil-900);}
+  .stat-card .l{font-size:11.5px;color:var(--ink-400);margin-top:2px;}
+
+  /* ---------- profile ---------- */
+  .profile-head{display:flex;align-items:center;gap:14px;padding:22px 0 6px;}
+  .avatar{width:58px;height:58px;border-radius:16px;background:var(--leaf-700);color:var(--leaf-100);
+    display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:22px;font-weight:600;}
+  .profile-head .nm{font-weight:600;font-size:16px;margin:0;color:var(--soil-900);}
+  .profile-head .loc{font-size:12.5px;color:var(--ink-400);margin:2px 0 0;display:flex;align-items:center;gap:4px;}
+  .settings-row{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 2px;border-bottom:1px solid var(--line);font-size:13.5px;
+  }
+  .settings-row .left{display:flex;align-items:center;gap:11px;color:var(--soil-900);font-weight:500;}
+  .settings-row i{font-size:18px;color:var(--ink-400);}
+  .settings-row .chev{color:var(--ink-400);}
+
+  /* ---------- bottom nav ---------- */
+  .bottom-nav{
+    position:absolute;bottom:0;left:0;right:0;
+    background:rgba(250,246,235,0.94);
+    backdrop-filter:blur(6px);
+    border-top:1px solid var(--line);
+    display:flex;justify-content:space-around;padding:10px 6px 14px;
+  }
+  .nav-btn{
+    background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;
+    color:var(--ink-400);font-size:10.5px;font-weight:600;padding:4px 10px;font-family:var(--font-body);
+  }
+  .nav-btn i{font-size:21px;}
+  .nav-btn.active{color:var(--leaf-700);}
+  .nav-btn.scan-btn{
+    background:var(--leaf-700);color:var(--paper-050);border-radius:14px;padding:9px 16px;
+    transform:translateY(-6px);
+  }
+  .nav-btn.scan-btn.active{color:var(--paper-050);}
+
+  .empty-note{
+    text-align:center;padding:26px 10px;color:var(--ink-400);font-size:12.5px;
+    background:var(--paper-100);border-radius:14px;margin-top:10px;
+  }
+  [lang-el]{display:none;}
+  html[data-lang="en"] [lang-el="en"]{display:inline;}
+  html[data-lang="ta"] [lang-el="ta"]{display:inline;}
+  html[data-lang="en"] [lang-el="en"].block{display:block;}
+  html[data-lang="ta"] [lang-el="ta"].block{display:block;}
+</style>
+</head>
+<body>
+<div class="device">
+
+  <div class="statusbar">
+    <span>9:41</span>
+    <div class="icons"><i class="ti ti-antenna-bars-5"></i><i class="ti ti-wifi"></i><i class="ti ti-battery-3"></i></div>
+  </div>
+
+  <div class="app-header">
+    <div class="brand">
+      <div class="brand-mark"><i class="ti ti-leaf"></i></div>
+      <div class="brand-text">
+        <div class="title">FieldGuard AI</div>
+        <div class="sub"><span lang-el="en">Crop disease diagnosis</span><span lang-el="ta">பயிர் நோய் கண்டறிதல்</span></div>
+      </div>
+    </div>
+    <div class="lang-toggle">
+      <button id="btn-ta" onclick="setLang('ta')">தமிழ்</button>
+      <button id="btn-en" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+
+  <div class="screen">
+
+    <!-- ===================== SCAN VIEW ===================== -->
+    <div class="view active" id="view-scan">
+      <div class="hero">
+        <p class="hero-eyebrow"><span class="dot"></span><span lang-el="en">AI diagnosis · offline capable</span><span lang-el="ta">AI கண்டறிதல் · இணையமின்றியும்</span></p>
+        <h1><span lang-el="en">Point your camera at the leaf</span><span lang-el="ta">இலையை நோக்கி கேமராவை காட்டுங்கள்</span></h1>
+        <p class="ta"><span lang-el="en">Get a disease diagnosis and treatment steps in seconds.</span><span lang-el="ta">சில விநாடிகளில் நோய் கண்டறிதலும் சிகிச்சை வழிமுறையும் பெறுங்கள்.</span></p>
+
+        <div class="viewfinder">
+          <div class="vf-corner vf-tl"></div>
+          <div class="vf-corner vf-tr"></div>
+          <div class="vf-corner vf-bl"></div>
+          <div class="vf-corner vf-br"></div>
+          <div class="scanline" id="scanline"></div>
+          <i class="ti ti-leaf vf-leaf" id="vf-leaf-icon"></i>
+        </div>
+        <p class="scan-status" id="scan-status">&nbsp;</p>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="document.getElementById('file-input').click()">
+            <i class="ti ti-camera"></i><span lang-el="en">Scan leaf</span><span lang-el="ta">ஸ்கேன் செய்</span>
+          </button>
+          <button class="btn btn-ghost" onclick="document.getElementById('file-input').click()">
+            <i class="ti ti-photo"></i><span lang-el="en">Upload</span><span lang-el="ta">பதிவேற்று</span>
+          </button>
+        </div>
+        <input type="file" id="file-input" accept="image/*" onchange="runScan()">
+      </div>
+
+      <div class="result-card" id="result-card">
+        <div class="result-top">
+          <div>
+            <div class="result-crop"><span lang-el="en">Tomato · plant 04</span><span lang-el="ta">தக்காளி · செடி 04</span></div>
+            <div class="result-title"><span lang-el="en">Early Blight</span><span lang-el="ta">ஆரம்ப கருகல் நோய்</span></div>
+            <div class="result-title-ta"><span lang-el="en">Alternaria solani</span><span lang-el="ta">அல்டர்நேரியா சொலானி</span></div>
+          </div>
+          <span class="severity-chip sev-med"><span lang-el="en">Moderate</span><span lang-el="ta">மிதமான</span></span>
+        </div>
+
+        <div class="confidence-row">
+          <div class="conf-ring" style="--pct:87"><span>87%</span></div>
+          <div class="conf-label"><span lang-el="en">AI confidence — matched against <b>2,140</b> field images from this district.</span><span lang-el="ta">AI நம்பகத்தன்மை — இந்த மாவட்ட <b>2,140</b> வயல் படங்களுடன் ஒப்பிடப்பட்டது.</span></div>
+        </div>
+
+        <div class="treat-box">
+          <div class="lbl"><span lang-el="en">Recommended action</span><span lang-el="ta">பரிந்துரைக்கப்படும் நடவடிக்கை</span></div>
+          <p><span lang-el="en">Remove and destroy infected lower leaves. Apply a copper-based fungicide every 7 days until spots stop spreading.</span><span lang-el="ta">பாதிக்கப்பட்ட கீழ் இலைகளை அகற்றி அழிக்கவும். கறைகள் பரவுவது நிற்கும் வரை ஒவ்வொரு 7 நாட்களுக்கும் காப்பர் அடிப்படையிலான பூஞ்சைக்கொல்லியை பயன்படுத்தவும்.</span></p>
+        </div>
+
+        <div class="result-actions">
+          <button class="btn btn-outline"><i class="ti ti-map-pin"></i><span lang-el="en">Nearby cases</span><span lang-el="ta">அருகிலுள்ள வழக்குகள்</span></button>
+          <button class="btn btn-primary" onclick="fileReport()"><i class="ti ti-send"></i><span lang-el="en">Report to officer</span><span lang-el="ta">அதிகாரிக்கு தெரிவி</span></button>
+        </div>
+      </div>
+
+      <div class="advisory">
+        <i class="ti ti-cloud-rain"></i>
+        <div>
+          <p class="a-title"><span lang-el="en">Blight risk rising this week</span><span lang-el="ta">இந்த வாரம் கருகல் நோய் ஆபத்து அதிகரிப்பு</span></p>
+          <p class="a-body"><span lang-el="en">Humidity above 80% for 3 days — favourable for fungal spread. Check plants daily.</span><span lang-el="ta">3 நாட்களாக ஈரப்பதம் 80%க்கு மேல் — பூஞ்சை பரவலுக்கு ஏற்றது. தினமும் செடிகளை பரிசோதிக்கவும்.</span></p>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2><span lang-el="en">Recent scans</span><span lang-el="ta">சமீபத்திய ஸ்கேன்கள்</span></h2>
+      </div>
+      <div id="recent-list"></div>
+    </div>
+
+    <!-- ===================== REPORTS VIEW ===================== -->
+    <div class="view" id="view-reports">
+      <div class="section-head" style="margin-top:22px;">
+        <h2><span lang-el="en">Your reports</span><span lang-el="ta">உங்கள் அறிக்கைகள்</span></h2>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="n">14</div><div class="l"><span lang-el="en">Total scans</span><span lang-el="ta">மொத்த ஸ்கேன்கள்</span></div></div>
+        <div class="stat-card"><div class="n">3</div><div class="l"><span lang-el="en">Sent to officer</span><span lang-el="ta">அதிகாரிக்கு அனுப்பப்பட்டது</span></div></div>
+      </div>
+      <div id="report-list"></div>
+      <div class="section-head">
+        <h2><span lang-el="en">Community reports nearby</span><span lang-el="ta">அருகிலுள்ள சமூக அறிக்கைகள்</span></h2>
+      </div>
+      <div id="community-list"></div>
+    </div>
+
+    <!-- ===================== ADVISORY VIEW ===================== -->
+    <div class="view" id="view-advisory">
+      <div class="section-head" style="margin-top:22px;">
+        <h2><span lang-el="en">District advisory</span><span lang-el="ta">மாவட்ட ஆலோசனை</span></h2>
+      </div>
+      <div class="advisory" style="background:var(--blight-100);">
+        <i class="ti ti-alert-triangle" style="color:var(--blight-600);"></i>
+        <div>
+          <p class="a-title" style="color:var(--blight-600);"><span lang-el="en">Late blight alert — 6 farms reporting</span><span lang-el="ta">பிந்தைய கருகல் எச்சரிக்கை — 6 பண்ணைகள் தெரிவிப்பு</span></p>
+          <p class="a-body" style="color:#6b241a;"><span lang-el="en">Cases confirmed within 4 km. Inspect tomato and potato plots today.</span><span lang-el="ta">4 கிமீ சுற்றளவில் வழக்குகள் உறுதி. இன்று தக்காளி, உருளைக்கிழங்கு தோட்டங்களை பரிசோதிக்கவும்.</span></p>
+        </div>
+      </div>
+      <div class="advisory">
+        <i class="ti ti-cloud-rain"></i>
+        <div>
+          <p class="a-title"><span lang-el="en">High humidity next 3 days</span><span lang-el="ta">அடுத்த 3 நாட்கள் அதிக ஈரப்பதம்</span></p>
+          <p class="a-body"><span lang-el="en">Favourable for fungal disease spread across leafy crops.</span><span lang-el="ta">இலை பயிர்களில் பூஞ்சை நோய் பரவலுக்கு ஏற்ற சூழல்.</span></p>
+        </div>
+      </div>
+      <div class="section-head">
+        <h2><span lang-el="en">Seasonal watch list</span><span lang-el="ta">பருவகால கண்காணிப்பு பட்டியல்</span></h2>
+      </div>
+      <div class="report-item">
+        <div class="report-thumb thumb-blight"><i class="ti ti-leaf-off"></i></div>
+        <div class="report-mid">
+          <p class="rt"><span lang-el="en">Rice blast</span><span lang-el="ta">நெல் வெடிப்பு நோய்</span></p>
+          <p class="rs"><span lang-el="en">Risk rises with continuous rain + low nitrogen</span><span lang-el="ta">தொடர் மழை + குறைந்த நைட்ரஜனுடன் ஆபத்து அதிகரிப்பு</span></p>
+        </div>
+      </div>
+      <div class="report-item">
+        <div class="report-thumb thumb-amber"><i class="ti ti-bug"></i></div>
+        <div class="report-mid">
+          <p class="rt"><span lang-el="en">Whitefly outbreak</span><span lang-el="ta">வெள்ளை ஈ தாக்குதல்</span></p>
+          <p class="rs"><span lang-el="en">Common in cotton fields this month</span><span lang-el="ta">இந்த மாதம் பருத்தி வயல்களில் பொதுவானது</span></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PROFILE VIEW ===================== -->
+    <div class="view" id="view-profile">
+      <div class="profile-head">
+        <div class="avatar">RM</div>
+        <div>
+          <p class="nm">Ravi Murugan</p>
+          <p class="loc"><i class="ti ti-map-pin" style="font-size:13px;"></i> <span lang-el="en">Thanjavur district</span><span lang-el="ta">தஞ்சாவூர் மாவட்டம்</span></p>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="n">3.2</div><div class="l"><span lang-el="en">Acres tracked</span><span lang-el="ta">கண்காணிக்கப்படும் ஏக்கர்</span></div></div>
+        <div class="stat-card"><div class="n">2</div><div class="l"><span lang-el="en">Crops registered</span><span lang-el="ta">பதிவு செய்யப்பட்ட பயிர்கள்</span></div></div>
+      </div>
+      <div class="section-head"><h2><span lang-el="en">Settings</span><span lang-el="ta">அமைப்புகள்</span></h2></div>
+      <div class="settings-row"><div class="left"><i class="ti ti-plant-2"></i><span lang-el="en">My crops</span><span lang-el="ta">என் பயிர்கள்</span></div><i class="ti ti-chevron-right chev"></i></div>
+      <div class="settings-row"><div class="left"><i class="ti ti-phone"></i><span lang-el="en">Emergency agri contacts</span><span lang-el="ta">அவசர வேளாண் தொடர்புகள்</span></div><i class="ti ti-chevron-right chev"></i></div>
+      <div class="settings-row"><div class="left"><i class="ti ti-language"></i><span lang-el="en">Language — English / தமிழ்</span><span lang-el="ta">மொழி — தமிழ் / English</span></div><i class="ti ti-chevron-right chev"></i></div>
+      <div class="settings-row"><div class="left"><i class="ti ti-wifi-off"></i><span lang-el="en">Offline scan mode</span><span lang-el="ta">இணையமின்றி ஸ்கேன் முறை</span></div><i class="ti ti-chevron-right chev"></i></div>
+      <div class="settings-row" style="border-bottom:none;"><div class="left"><i class="ti ti-help-circle"></i><span lang-el="en">Help and support</span><span lang-el="ta">உதவி மற்றும் ஆதரவு</span></div><i class="ti ti-chevron-right chev"></i></div>
+    </div>
+
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" data-view="scan" onclick="showView('scan', this)"><i class="ti ti-viewfinder"></i><span lang-el="en">Scan</span><span lang-el="ta">ஸ்கேன்</span></button>
+    <button class="nav-btn" data-view="reports" onclick="showView('reports', this)"><i class="ti ti-clipboard-list"></i><span lang-el="en">Reports</span><span lang-el="ta">அறிக்கை</span></button>
+    <button class="nav-btn" data-view="advisory" onclick="showView('advisory', this)"><i class="ti ti-bell"></i><span lang-el="en">Advisory</span><span lang-el="ta">ஆலோசனை</span></button>
+    <button class="nav-btn" data-view="profile" onclick="showView('profile', this)"><i class="ti ti-user"></i><span lang-el="en">Profile</span><span lang-el="ta">சுயவிவரம்</span></button>
+  </div>
+
+</div>
+
+<script>
+document.documentElement.setAttribute('data-lang','en');
+document.getElementById('btn-en').classList.add('active');
+
+function setLang(l){
+  document.documentElement.setAttribute('data-lang', l);
+  document.getElementById('btn-en').classList.toggle('active', l==='en');
+  document.getElementById('btn-ta').classList.toggle('active', l==='ta');
+}
+
+function showView(name, el){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelector('.screen').scrollTop = 0;
+}
+
+const statusSequenceEN = ['Analyzing leaf pattern…','Comparing with disease database…','Estimating severity…','Diagnosis ready'];
+const statusSequenceTA = ['இலை அமைப்பை பகுப்பாய்வு செய்கிறது…','நோய் தரவுத்தளத்துடன் ஒப்பிடுகிறது…','தீவிரத்தை மதிப்பிடுகிறது…','கண்டறிதல் தயார்'];
+
+function runScan(){
+  const scanline = document.getElementById('scanline');
+  const status = document.getElementById('scan-status');
+  const leafIcon = document.getElementById('vf-leaf-icon');
+  const result = document.getElementById('result-card');
+  result.classList.remove('show');
+  scanline.classList.add('on');
+  leafIcon.style.color = 'var(--leaf-600)';
+  let i = 0;
+  status.textContent = '';
+  const timer = setInterval(()=>{
+    const lang = document.documentElement.getAttribute('data-lang');
+    status.textContent = (lang==='ta' ? statusSequenceTA : statusSequenceEN)[i];
+    i++;
+    if(i >= statusSequenceEN.length){
+      clearInterval(timer);
+      scanline.classList.remove('on');
+      leafIcon.style.color = 'var(--blight-500)';
+      result.classList.add('show');
+      setTimeout(()=>{ result.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 100);
+    }
+  }, 650);
+}
+
+function fileReport(){
+  const btn = event.currentTarget;
+  const lang = document.documentElement.getAttribute('data-lang');
+  btn.innerHTML = lang==='ta' ? '<i class="ti ti-check"></i> அனுப்பப்பட்டது' : '<i class="ti ti-check"></i> Sent';
+  btn.style.background = 'var(--leaf-700)';
+}
+
+const recent = [
+  {crop:{en:'Tomato · plot 2', ta:'தக்காளி · தோட்டம் 2'}, disease:{en:'Early blight', ta:'ஆரம்ப கருகல்'}, time:{en:'2 hours ago', ta:'2 மணி நேரம் முன்பு'}, cls:'thumb-blight', icon:'ti-leaf-off'},
+  {crop:{en:'Brinjal · plot 1', ta:'கத்தரிக்காய் · தோட்டம் 1'}, disease:{en:'Healthy', ta:'ஆரோக்கியமானது'}, time:{en:'Yesterday', ta:'நேற்று'}, cls:'thumb-leaf', icon:'ti-leaf'},
+  {crop:{en:'Chilli · plot 3', ta:'மிளகாய் · தோட்டம் 3'}, disease:{en:'Leaf curl virus', ta:'இலை சுருள் வைரஸ்'}, time:{en:'2 days ago', ta:'2 நாட்களுக்கு முன்'}, cls:'thumb-amber', icon:'ti-bug'}
+];
+
+function renderList(id, items){
+  const el = document.getElementById(id);
+  el.innerHTML = items.map(it => `
+    <div class="report-item">
+      <div class="report-thumb ${it.cls}"><i class="ti ${it.icon}"></i></div>
+      <div class="report-mid">
+        <p class="rt">${it.crop.en} <span style="display:none"></span></p>
+        <p class="rs">${it.disease.en} · ${it.time.en}</p>
+      </div>
+    </div>`).join('');
+}
+renderList('recent-list', recent);
+renderList('report-list', recent);
+renderList('community-list', [
+  {crop:{en:'Paddy · 1.4 km away'}, disease:{en:'Rice blast'}, time:{en:'confirmed'}, cls:'thumb-blight', icon:'ti-leaf-off'},
+  {crop:{en:'Cotton · 3.1 km away'}, disease:{en:'Whitefly'}, time:{en:'under review'}, cls:'thumb-amber', icon:'ti-bug'}
+]);
+</script>
+</body>
+</html>

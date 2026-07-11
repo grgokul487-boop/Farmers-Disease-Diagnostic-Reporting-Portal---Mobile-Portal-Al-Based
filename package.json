@@ -1,0 +1,18 @@
+{
+  "name": "fieldguard-ai",
+  "version": "1.0.0",
+  "description": "Bilingual (Tamil/English) crop disease diagnostic and reporting portal for farmers, with a real backend behind the mobile UI.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.2.1",
+    "jimp": "^1.6.1",
+    "multer": "^2.2.0"
+  }
+}
